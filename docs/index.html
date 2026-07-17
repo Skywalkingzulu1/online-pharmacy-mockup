@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharmacy Management System</title>
+  <script type="module" crossorigin src="./assets/index-0_5XSEjQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CE-HO4Pk.css">
+</head>
+<body>
+  <header>
+    <h1>Pharmacy Management System</h1>
+    <nav>
+      <button data-tab="products" class="active">Products</button>
+      <button data-tab="orders">Orders</button>
+      <button data-tab="prescriptions">Prescriptions</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="tab-products" class="tab-content active">
+      <div class="controls">
+        <input type="text" id="product-search" placeholder="Search products..." />
+        <select id="product-category">
+          <option value="">All Categories</option>
+          <option value="Medicine">Medicine</option>
+          <option value="Supplement">Supplement</option>
+          <option value="Equipment">Equipment</option>
+        </select>
+      </div>
+      <div id="product-list" class="grid"></div>
+    </section>
+
+    <section id="tab-orders" class="tab-content">
+      <div class="order-layout">
+        <div class="order-form">
+          <h2>New Order</h2>
+          <label>Customer Name
+            <input type="text" id="order-customer" />
+          </label>
+          <label>Product
+            <select id="order-product"></select>
+          </label>
+          <label>Quantity
+            <input type="number" id="order-quantity" min="1" value="1" />
+          </label>
+          <button id="order-submit">Place Order</button>
+        </div>
+        <div class="order-history">
+          <h2>Order History</h2>
+          <table id="order-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-prescriptions" class="tab-content">
+      <div class="prescription-layout">
+        <div class="prescription-form">
+          <h2>Validate Prescription</h2>
+          <label>Patient Name
+            <input type="text" id="rx-patient" />
+          </label>
+          <label>Doctor Name
+            <input type="text" id="rx-doctor" />
+          </label>
+          <label>Medication
+            <input type="text" id="rx-medication" />
+          </label>
+          <label>Dosage
+            <input type="text" id="rx-dosage" placeholder="e.g. 500mg" />
+          </label>
+          <label>Refills
+            <input type="number" id="rx-refills" min="0" max="5" value="0" />
+          </label>
+          <button id="rx-submit">Validate Prescription</button>
+        </div>
+        <div id="rx-result" class="rx-result"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+</body>
+</html>
