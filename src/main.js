@@ -5,48 +5,35 @@ import { validatePrescriptionRequest, getPrescriptions } from './api/prescriptio
 const productListEl = document.getElementById('product-list');
 const productSearchEl = document.getElementById('product-search');
 const productCategoryEl = document.getElementById('product-category');
+const productEmptyEl = document.getElementById('product-empty');
 const orderProductEl = document.getElementById('order-product');
 const orderTableBody = document.querySelector('#order-table tbody');
+const orderEmptyEl = document.getElementById('order-empty');
 const toastEl = document.getElementById('toast');
 
-function showToast(message) {
+const categoryIcons = {
+  Medicine: '+',
+  Supplement: '+',
+  Equipment: '+',
+};
+
+const categoryDescriptions = {
+  Medicine: 'Prescription and over-the-counter medications',
+  Supplement: 'Vitamins and nutritional supplements',
+  Equipment: 'Medical devices and monitoring equipment',
+};
+
+let toastTimeout;
+
+function showToast(message, type = 'info') {
   toastEl.textContent = message;
-  toastEl.classList.remove('hidden');
-  setTimeout(() => toastEl.classList.add('hidden'), 3000);
-}
-
-async function renderProducts() {
-  const search = productSearchEl.value;
-  const category = productCategoryEl.value;
-  const products = await getProducts({ search, category });
-
-  productListEl.innerHTML = products
-    .map(
-      (p) => `
-      <div class="card">
-        <h3>${escapeHtml(p.name)}</h3>
-        <p class="category">${escapeHtml(p.category)}</p>
-        <p class="price">$${p.price.toFixed(2)}</p>
-        <p class="stock ${p.stock < 30 ? 'low' : ''}">Stock: ${p.stock}</p>
-      </div>
-    `
-    )
-    .join('');
-
-  await populateOrderProductSelect(products);
-}
-
-async function populateOrderProductSelect(products) {
-  const currentVal = orderProductEl.value;
-  orderProductEl.innerHTML =
-    '<option value=\"\">Select a product</option>' +
-    products
-      .map(
-        (p) =>
-          `<option value=\"${p.id}\">${escapeHtml(p.name)} - $${p.price.toFixed(2)}</option>`
-      )
-      .join('');
-  if (currentVal) orderProductEl.value = currentVal;
+  toastEl.className = 'toast';
+  if (type === 'success') toastEl.classList.add('success');
+  if (type === 'error') toastEl.classList.add('error');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toastEl.classList.add('hidden');
+  }, 3000);
 }
 
 function escapeHtml(text) {
@@ -55,22 +42,74 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+async function renderProducts() {
+  const search = productSearchEl.value;
+  const category = productCategoryEl.value;
+  const products = await getProducts({ search, category });
+
+  if (products.length === 0) {
+    productListEl.innerHTML = '';
+    productEmptyEl.classList.remove('hidden');
+  } else {
+    productEmptyEl.classList.add('hidden');
+    productListEl.innerHTML = products
+      .map(
+        (p) => `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">${categoryIcons[p.category] || '+'}</div>
+            <span class="card-category">${escapeHtml(p.category)}</span>
+          </div>
+          <h3>${escapeHtml(p.name)}</h3>
+          <p class="description">${escapeHtml(categoryDescriptions[p.category] || 'Healthcare product')}</p>
+          <div class="card-footer">
+            <span class="price">$${p.price.toFixed(2)}</span>
+            <span class="stock ${p.stock < 30 ? 'low' : ''}">${p.stock < 30 ? 'Low Stock' : 'In Stock'}: ${p.stock}</span>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  await populateOrderProductSelect(products);
+}
+
+async function populateOrderProductSelect(products) {
+  const currentVal = orderProductEl.value;
+  orderProductEl.innerHTML =
+    '<option value="">Select a product</option>' +
+    products
+      .map(
+        (p) =>
+          `<option value="${p.id}">${escapeHtml(p.name)} - $${p.price.toFixed(2)}</option>`
+      )
+      .join('');
+  if (currentVal) orderProductEl.value = currentVal;
+}
+
 async function renderOrders() {
   const orders = await getOrders();
-  orderTableBody.innerHTML = orders
-    .map(
-      (o) => `
-      <tr>
-        <td>${o.id}</td>
-        <td>${escapeHtml(o.customer)}</td>
-        <td>${escapeHtml(o.product)}</td>
-        <td>${o.quantity}</td>
-        <td>$${o.total.toFixed(2)}</td>
-        <td><span class=\"badge ${o.status.toLowerCase()}\">${o.status}</span></td>
-      </tr>
-    `
-    )
-    .join('');
+  if (orders.length === 0) {
+    orderTableBody.innerHTML = '';
+    orderEmptyEl.classList.remove('hidden');
+  } else {
+    orderEmptyEl.classList.add('hidden');
+    orderTableBody.innerHTML = orders
+      .map(
+        (o) => `
+        <tr>
+          <td>#${o.id}</td>
+          <td>${escapeHtml(o.customer)}</td>
+          <td>${escapeHtml(o.product)}</td>
+          <td>${o.quantity}</td>
+          <td>$${o.total.toFixed(2)}</td>
+          <td><span class="badge ${o.status.toLowerCase()}">${o.status}</span></td>
+        </tr>
+      `
+      )
+      .join('');
+  }
 }
 
 async function handlePlaceOrder() {
@@ -78,19 +117,28 @@ async function handlePlaceOrder() {
   const productId = orderProductEl.value;
   const quantity = document.getElementById('order-quantity').value;
 
-  if (!customer || !productId || !quantity) {
-    showToast('Please fill in all order fields');
+  if (!customer) {
+    showToast('Please enter a customer name', 'error');
+    return;
+  }
+  if (!productId) {
+    showToast('Please select a product', 'error');
+    return;
+  }
+  if (!quantity || Number(quantity) <= 0) {
+    showToast('Please enter a valid quantity', 'error');
     return;
   }
 
   try {
     await placeOrder({ customer, productId, quantity });
-    showToast('Order placed successfully!');
+    showToast('Order placed successfully!', 'success');
     document.getElementById('order-customer').value = '';
     document.getElementById('order-quantity').value = '1';
+    orderProductEl.value = '';
     await renderOrders();
   } catch (err) {
-    showToast(err.message || 'Failed to place order');
+    showToast(err.message || 'Failed to place order', 'error');
   }
 }
 
@@ -103,30 +151,46 @@ async function handleValidatePrescription() {
     refills: document.getElementById('rx-refills').value,
   };
 
-  const result = await validatePrescriptionRequest(data);
   const resultEl = document.getElementById('rx-result');
 
-  if (result.isApproved) {
+  if (!data.patient || !data.doctor || !data.medication || !data.dosage) {
+    showToast('Please fill in all prescription fields', 'error');
+    return;
+  }
+
+  try {
+    const result = await validatePrescriptionRequest(data);
+
+    if (result.isApproved) {
+      resultEl.innerHTML = `
+        <div class="rx-approved">
+          <h3>+ Prescription Approved</h3>
+          <p><strong>Patient:</strong> ${escapeHtml(result.patient)}</p>
+          <p><strong>Doctor:</strong> ${escapeHtml(result.doctor)}</p>
+          <p><strong>Medication:</strong> ${escapeHtml(result.medication)} (${escapeHtml(result.dosage)})</p>
+          <p><strong>Refills:</strong> ${result.refills}</p>
+        </div>
+      `;
+      showToast('Prescription validated successfully', 'success');
+    } else {
+      resultEl.innerHTML = `
+        <div class="rx-rejected">
+          <h3>+ Prescription Rejected</h3>
+          <ul>
+            ${result.errors.map((e) => `<li>${escapeHtml(e)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+      showToast('Prescription validation failed', 'error');
+    }
+  } catch (err) {
     resultEl.innerHTML = `
-      <div class=\"rx-approved\">
-        <h3>Prescription Approved</h3>
-        <p>Patient: ${escapeHtml(result.patient)}</p>
-        <p>Doctor: ${escapeHtml(result.doctor)}</p>
-        <p>Medication: ${escapeHtml(result.medication)} (${escapeHtml(result.dosage)})</p>
-        <p>Refills: ${result.refills}</p>
+      <div class="rx-rejected">
+        <h3>+ Error</h3>
+        <p>${escapeHtml(err.message || 'Something went wrong')}</p>
       </div>
     `;
-    showToast('Prescription validated successfully');
-  } else {
-    resultEl.innerHTML = `
-      <div class=\"rx-rejected\">
-        <h3>Prescription Rejected</h3>
-        <ul>
-          ${result.errors.map((e) => `<li>${escapeHtml(e)}</li>`).join('')}
-        </ul>
-      </div>
-    `;
-    showToast('Prescription validation failed');
+    showToast('Prescription validation failed', 'error');
   }
 }
 

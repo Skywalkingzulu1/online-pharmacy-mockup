@@ -8,19 +8,61 @@
 </head>
 <body>
   <header>
-    <h1>Pharmacy Management System</h1>
-    <nav>
-      <button data-tab="products" class="active">Products</button>
-      <button data-tab="orders">Orders</button>
-      <button data-tab="prescriptions">Prescriptions</button>
-    </nav>
+    <div class="header-inner">
+      <a href="#" class="brand" aria-label="Pharmacy Management System Home">
+        <div class="brand-icon">+</div>
+        <div class="brand-text">
+          <strong>PharmaCare</strong>
+          <span>Trusted Healthcare Partner</span>
+        </div>
+      </a>
+      <nav>
+        <button data-tab="products" class="active">Products</button>
+        <button data-tab="orders">Orders</button>
+        <button data-tab="prescriptions">Prescriptions</button>
+      </nav>
+    </div>
   </header>
 
+  <div class="trust-bar">
+    <div class="trust-bar-inner">
+      <div class="trust-item"><span class="icon">+</span> Licensed Pharmacists</div>
+      <div class="trust-item"><span class="icon">+</span> 24/7 Support</div>
+      <div class="trust-item"><span class="icon">+</span> Same-Day Delivery</div>
+      <div class="trust-item"><span class="icon">+</span> Secure Checkout</div>
+    </div>
+  </div>
+
   <main>
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Your Health, Delivered With Care</h1>
+        <p>Browse medicines, supplements, and health equipment with confidence. Professional advice, fast service, and trusted quality.</p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <span class="hero-stat-value">500+</span>
+            <span class="hero-stat-label">Products Available</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">24/7</span>
+            <span class="hero-stat-label">Pharmacist Support</span>
+          </div>
+          <div class="hero-stat">
+            <span class="hero-stat-value">Free</span>
+            <span class="hero-stat-label">Delivery Over $50</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <section id="tab-products" class="tab-content active">
+      <div class="section-header">
+        <h2 class="section-title">Our Products</h2>
+      </div>
       <div class="controls">
-        <input type="text" id="product-search" placeholder="Search products..." />
-        <select id="product-category">
+        <input type="text" id="product-search" placeholder="Search products by name..." aria-label="Search products" />
+        <select id="product-category" aria-label="Filter by category">
           <option value="">All Categories</option>
           <option value="Medicine">Medicine</option>
           <option value="Supplement">Supplement</option>
@@ -28,17 +70,27 @@
         </select>
       </div>
       <div id="product-list" class="grid"></div>
+      <div id="product-empty" class="empty-state hidden">
+        <div class="empty-state-icon">+</div>
+        <h3>No products found</h3>
+        <p>Try adjusting your search or filter to find what you need.</p>
+      </div>
     </section>
 
     <section id="tab-orders" class="tab-content">
+      <div class="section-header">
+        <h2 class="section-title">Place an Order</h2>
+      </div>
       <div class="order-layout">
         <div class="order-form">
           <h2>New Order</h2>
           <label>Customer Name
-            <input type="text" id="order-customer" />
+            <input type="text" id="order-customer" placeholder="Enter your full name" />
           </label>
           <label>Product
-            <select id="order-product"></select>
+            <select id="order-product">
+              <option value="">Select a product</option>
+            </select>
           </label>
           <label>Quantity
             <input type="number" id="order-quantity" min="1" value="1" />
@@ -47,35 +99,45 @@
         </div>
         <div class="order-history">
           <h2>Order History</h2>
-          <table id="order-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Customer</th>
-                <th>Product</th>
-                <th>Qty</th>
-                <th>Total</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+          <div class="table-wrapper">
+            <table id="order-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Customer</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="order-empty" class="empty-state hidden">
+            <div class="empty-state-icon">+</div>
+            <h3>No orders yet</h3>
+            <p>Place your first order using the form.</p>
+          </div>
         </div>
       </div>
     </section>
 
     <section id="tab-prescriptions" class="tab-content">
+      <div class="section-header">
+        <h2 class="section-title">Prescription Services</h2>
+      </div>
       <div class="prescription-layout">
         <div class="prescription-form">
           <h2>Validate Prescription</h2>
           <label>Patient Name
-            <input type="text" id="rx-patient" />
+            <input type="text" id="rx-patient" placeholder="Patient full name" />
           </label>
           <label>Doctor Name
-            <input type="text" id="rx-doctor" />
+            <input type="text" id="rx-doctor" placeholder="Prescribing doctor" />
           </label>
           <label>Medication
-            <input type="text" id="rx-medication" />
+            <input type="text" id="rx-medication" placeholder="Medication name" />
           </label>
           <label>Dosage
             <input type="text" id="rx-dosage" placeholder="e.g. 500mg" />
@@ -85,12 +147,40 @@
           </label>
           <button id="rx-submit">Validate Prescription</button>
         </div>
-        <div id="rx-result" class="rx-result"></div>
+        <div id="rx-result" class="rx-result">
+          <div class="rx-result-content">
+            <p style="color: var(--color-text-secondary);">Submit a prescription to see validation results here.</p>
+          </div>
+        </div>
       </div>
     </section>
+
+    <!-- Trust Section -->
+    <div class="trust-section">
+      <div class="trust-card">
+        <div class="trust-card-icon">+</div>
+        <div class="trust-card-title">Licensed Pharmacists</div>
+        <div class="trust-card-desc">Every prescription reviewed by qualified professionals</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-card-icon">+</div>
+        <div class="trust-card-title">Secure & Private</div>
+        <div class="trust-card-desc">Your health data is protected with bank-grade security</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-card-icon">+</div>
+        <div class="trust-card-title">Fast Delivery</div>
+        <div class="trust-card-desc">Same-day and next-day delivery options available</div>
+      </div>
+      <div class="trust-card">
+        <div class="trust-card-icon">+</div>
+        <div class="trust-card-title">Easy Refills</div>
+        <div class="trust-card-desc">Automatic reminders and one-click reordering</div>
+      </div>
+    </div>
   </main>
 
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
